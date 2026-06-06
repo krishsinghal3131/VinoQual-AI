@@ -1,0 +1,103 @@
+# ==========================================
+# PROJECT: VinoQual AI (Wine Quality Predictor)
+# ==========================================
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+# 1. Dataset Load Karna (Apna file path check kar lena bhai)
+wine_dataset = pd.read_csv('/content/winequality-red.csv')
+
+# Data ka size check karne ke liye (Rows & Columns)
+print(f"Dataset Shape: {wine_dataset.shape}\n")
+
+# ==========================================
+# 2. DATA ANALYSIS & VISUALIZATION (EDA)
+# ==========================================
+
+# Chart 1: Har quality ke liye kitni values hain (Catplot/Countplot)
+plt.figure(figsize=(5,5))
+sns.catplot(x='quality', data=wine_dataset, kind='count')
+plt.title('Number of Values for Each Quality')
+plt.show()
+
+# Chart 2: Volatile Acidity vs Quality (Barplot)
+plt.figure(figsize=(5,5))
+sns.barplot(x='quality', y='volatile acidity', data=wine_dataset)
+plt.title('Volatile Acidity vs Quality')
+plt.show()
+
+# Chart 3: Correlation Heatmap (Aapsi Rishta)
+correlation = wine_dataset.corr()
+plt.figure(figsize=(10,10))
+sns.heatmap(correlation, cbar=True, square=True, fmt='.1f', annot=True, annot_kws={'size':8}, cmap='Blues')
+plt.title('Correlation Heatmap')
+plt.show()
+
+# ==========================================
+# 3. DATA PREPROCESSING
+# ==========================================
+
+# Features (X) aur Target (Y) ko alag karna
+# Hum 'quality' column ko chhodkar baaki saare columns X mein rakh rahe hain
+X = wine_dataset.drop('quality', axis=1)
+
+# Wine ki quality ko Binary (0 aur 1) mein badalna:
+# Agar quality 7 ya usse zyada hai toh VIP Wine (1), warna Bad/Average Wine (0)
+Y = wine_dataset['quality'].apply(lambda y_value: 1 if y_value >= 7 else 0)
+
+# Data ko Train aur Test sets mein split karna (80% Train, 20% Test)
+X_train, X_test, Y_train, Y_test = train_test_split(X, Y, test_test_split=0.2, random_state=3)
+
+print(f"Training data shape: {X_train.shape}")
+print(f"Testing data shape: {X_test.shape}\n")
+
+# ==========================================
+# 4. MODEL TRAINING (Random Forest Ensemble)
+# ==========================================
+
+# Random Forest Classifier ka dimaag taiyar karna
+model = RandomForestClassifier()
+
+# Model ko data dekar train karna
+model.fit(X_train, Y_train)
+
+# ==========================================
+# 5. MODEL EVALUATION (Accuracy Check)
+# ==========================================
+
+# Test data par predictions nikalna
+X_test_prediction = model.predict(X_test)
+
+# Accuracy score check karna
+test_data_accuracy = accuracy_score(X_test_prediction, Y_test)
+print(f"Model Accuracy on Test Data: {test_data_accuracy * 100:.2f}%\n")
+
+# ==========================================
+# 6. PREDICTIVE SYSTEM (Nayi Wine Check Karna)
+# ==========================================
+
+# Ek random wine ka chemical data input (Apne hisaab se values badal sakte ho)
+# Format: fixed acidity, volatile acidity, citric acid, residual sugar, chlorides, free sulfur dioxide, total sulfur dioxide, density, pH, sulphates, alcohol
+input_data = (7.3, 0.65, 0.0, 1.2, 0.065, 15.0, 21.0, 0.9946, 3.39, 0.47, 10.0)
+
+# Input data ko numpy array mein badalna
+input_data_as_numpy_array = np.asarray(input_data)
+
+# Data ko reshape karna kyunki hum sirf ek instance ke liye predict kar rahe hain
+input_data_reshaped = input_data_as_numpy_array.reshape(1,-1)
+
+# Final Prediction
+prediction = model.predict(input_data_reshaped)
+
+print("--- FINAL RESULT ---")
+if prediction[0] == 1:
+    print("Good Quality Wine! 🍷 (VIP Class)")
+else:
+    print("Bad/Average Quality Wine. 🛑")
+                                  
